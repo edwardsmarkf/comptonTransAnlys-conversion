@@ -70,6 +70,9 @@ http://192.168.100.157:3030/knex-generic-raw/?knexSQL=serverVersionNowSQL&param=
 ```
 http://136.85.242.145:3030/get-client-emails/?LAYOUT_NAME=PESL&TEACHER_EMAIL=info@comptonpeslonline.com
 ```
+```
 http://136.85.242.145:3030/get-client-emails/?LAYOUT_NAME=PESL&TEACHER_EMAIL=info@comptonpeslonline.com
 ```
+```
+http://35.232.211.241:3030/knex-generic-raw/?knexSQL=analysisSQL&LAYOUT_NAME=PESL&TEACHER_EMAIL=infoATenglishwithoutaccentDOTcom&CLIENT_MASTER_EMAIL=TWELVEyukosATgmailDOTcom&SESSION_NAME=Time1&CLIENT_SESSION_AUTO_INCR=2349
 ```
