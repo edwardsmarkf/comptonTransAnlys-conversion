@@ -89,7 +89,9 @@ END_OF_HOOKS_FILE
 
 
 #
-#
+#  2026-11-02 -- add Postman test stuff
+
+sed --in-place --script=
 
 find  ./src/   -type f -name  '*.js'  -exec grep ${globalComment} {}  \;     | wc --lines    ;
 
