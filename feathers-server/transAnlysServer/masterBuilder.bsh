@@ -4,6 +4,8 @@
 #
 #       (re)construct the phonetic analysis server
 #
+#    2026-12-02 - added section to include Postman testing URL;s
+#
 #
 export FEATHERS_SERVER_NAME=${1}                             ;
 #
@@ -89,17 +91,18 @@ END_OF_HOOKS_FILE
 
 
 #
-#  2026-11-02 -- add Postman test stuff
-
-sed --in-place --script=
-sed   --in-place   --file=-  ./src/./src/index.js   <<END_OF_INDEX_SED        ;
-/logger\.info(/a                                                                                                                                                  \
-                                                                                                                                                                  \
-  const localIp  = '###.###.###.###'                                                                                             ;  // added by MasterBuilder.bsh \
-  logger.info(`Test on Postman using: http://\${localIp}:\${port}/date-time/`)                                                   ;  // added by MasterBuilder.bsh \
-  logger.info(`      or use this one: http://\${localIp}:\${port}/knex-generic-raw/?knexSQL=serverVersionNowSQL&param=Testing`)  ;  // added by MasterBuilder.bsh \
+#  2026-12-02 -- add Postman test stuff
+#
+sed   --in-place   --file=-  ./src/index.js   <<END_OF_INDEX_SED        ;
+/logger\.info(/a\
+                                                                                                                                                                    \\
+                                                                                                                                                                    \\
+  const localIp  = '###.###.###.###'                                                                                           ;  // added by MasterBuilder.bsh     \\
+  logger.info(\`Test on Postman using: http://\${localIp}:\${port}/date-time/\`)                                                   ;  // added by MasterBuilder.bsh \\
+  logger.info(\`      or use this one: http://\${localIp}:\${port}/knex-generic-raw/?knexSQL=serverVersionNowSQL&param=Testing\`)  ;  // added by MasterBuilder.bsh \\
 
 END_OF_INDEX_SED
+
 
 
 
