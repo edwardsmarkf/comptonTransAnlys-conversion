@@ -1,14 +1,16 @@
 /*  
        http://192.168.100.117:3030/knex-generic-raw/   QUESTION MARK   knexSQL=analysisSQL&LAYOUT_NAME=PESL&TEACHER_EMAIL=info  XXX   @englishwithoutaccent XXX .com&CLIENT_MASTER_EMAIL=adelaide XXX  @noemail  XXX  .com&SESSION_NAME=Time1&CLIENT_SESSION_AUTO_INCR=6
+
+      2026-12-02  -- removed soundOrder:       'soundOrder'                    ,       `sound`.`soundOrder`
+      2026-12-02  -- added                               AND     `stimword`.`layoutName`                 =       :LAYOUT_NAME                    /* 2026-12-02 */
 */
 SELECT
         JSON_ARRAYAGG
         (       JSON_OBJECT
-                        (       'soundOrder'                    ,       `sound`.`soundOrder`
-                        ,       'soundTitle'                    ,       `sound`.`soundTitle`
+                        (       'soundTitle'                    ,       `sound`.`soundTitle`
                         ,       'soundSubTitle'                 ,       `sound`.`soundSubTitle` 
                                                                                                         /*************************
-                                                                                                       ,       'occurences'                    ,
+                                                                                                       ,       'occurences--UNUSED-WHY-IS-THIS-STILL-HERE'                    ,
                                                                                                                               (       SELECT  COUNT( DISTINCT `stimword`.`stimwordWord` )
                                                                                                                                        FROM    `stimwordPosition`
                                                                                                                                        ,       `stimword`
@@ -18,17 +20,16 @@ SELECT
                                                                                                                                        AND     `stimword`.`stimwordClass`              =       'SIXTYSIX_WORDS'
                                                                                                                                )
                                                                                                          *********************************/
-                 /*************************  2026-12-01 removed
-                 /*       ,       'stimwords'                     ,
-                 /*                              (       SELECT  GROUP_CONCAT( DISTINCT  `stimword`.`stimwordWord` ORDER BY `stimword`.`stimwordWord`  SEPARATOR ',' )
-                 /*                                       FROM    `stimwordPosition`
-                 /*                                       ,       `stimword`
-                 /*                                       WHERE 1
-                 /*                                       AND     `stimwordPosition`.`contextAutoIncr`    =       `context`.`contextAutoIncr`
-                 /*                                       AND     `stimwordPosition`.`stimwordAutoIncr`   =       `stimword`.`stimwordAutoIncr`
-                 /*                                       AND     `stimword`.`stimwordClass`              =       'SIXTYSIX_WORDS'
-                 /*                               )
-                 *************************/
+                        ,       'stimwords'                     ,
+                                               (       SELECT  GROUP_CONCAT( DISTINCT  `stimword`.`stimwordWord` ORDER BY `stimword`.`stimwordWord`  SEPARATOR ',' )
+                                                        FROM    `stimwordPosition`
+                                                        ,       `stimword`
+                                                        WHERE 1
+                                                        AND     `stimwordPosition`.`contextAutoIncr`    =       `context`.`contextAutoIncr`
+                                                        AND     `stimwordPosition`.`stimwordAutoIncr`   =       `stimword`.`stimwordAutoIncr`
+                                                        AND     `stimword`.`stimwordClass`              =       'SIXTYSIX_WORDS'
+                                                        AND     `stimword`.`layoutName`                 =       :LAYOUT_NAME                    /* 2026-12-02 */
+                                                )   
                         ,       'positionSound'                  ,
                                         CONCAT
                                         (        `context`.`soundPhoneme`
