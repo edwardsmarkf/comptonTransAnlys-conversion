@@ -92,6 +92,15 @@ END_OF_HOOKS_FILE
 #  2026-11-02 -- add Postman test stuff
 
 sed --in-place --script=
+sed   --in-place   --file=-  ./src/./src/index.js   <<END_OF_INDEX_SED        ;
+/logger\.info(/a                                                                                                                                                  \
+  const localIp  = '###.###.###.###'                                                                                             ;  // added by MasterBuilder.bsh \
+  logger.info(`Test on Postman using: http://\${localIp}:\${port}/date-time/`)                                                   ;  // added by MasterBuilder.bsh \
+  logger.info(`      or use this one: http://\${localIp}:\${port}/knex-generic-raw/?knexSQL=serverVersionNowSQL&param=Testing`)  ;  // added by MasterBuilder.bsh \
+
+END_OF_INDEX_SED
+
+
 
 find  ./src/   -type f -name  '*.js'  -exec grep ${globalComment} {}  \;     | wc --lines    ;
 
