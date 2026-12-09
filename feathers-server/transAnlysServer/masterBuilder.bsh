@@ -98,8 +98,8 @@ sed   --in-place   --file=-  ./src/index.js   <<END_OF_INDEX_SED        ;
                                                                                                                                                                     \\
 const LOCAL_IP = process.env.LOCAL_IP || '127.0.0.1';                                                                                 // added by MasterBuilder.bsh \\
                                                                                                                                                                  \\
-logger.info(\`Test on Postman using: http://\${localIp}:\${port}/date-time/\`)                                                   ;  // added by MasterBuilder.bsh \\
-logger.info(\`      or use this one: http://\${localIp}:\${port}/knex-generic-raw/?knexSQL=serverVersionNowSQL&param=Testing\`)  ;  // added by MasterBuilder.bsh \\
+logger.info(\`Test on Postman using: http://\${LOCAL_IP}:\${port}/date-time/\`)                                                   ;  // added by MasterBuilder.bsh \\
+logger.info(\`      or use this one: http://\${LOCAL_IP}:\${port}/knex-generic-raw/?knexSQL=serverVersionNowSQL&param=Testing\`)  ;  // added by MasterBuilder.bsh \\
 
 END_OF_INDEX_SED
 
