@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login</title>
+</head>
+<body>
+  <h2>Welcome</h2>
+  <!-- Simple link directly to Feathers OAuth endpoint -->
+  <a href="/oauth/auth0">Log in with Auth0</a>
+
+  <script>
+    // Check if Auth0/Feathers just redirected back with #access_token=... in the URL
+    const hash = window.location.hash.substring(1)
+    const params = new URLSearchParams(hash)
+    const accessToken = params.get('access_token')
+
+    if (accessToken) {
+      // Save the JWT in a cookie so your Koa middleware can read it
+      document.cookie = `feathers-jwt=${accessToken}; path=/; SameSite=Strict`
+      
+      // Clean the token out of the URL and go to the secured page
+      window.location.href = '/secured'
+    }
+  </script>
+</body>
+</html>
