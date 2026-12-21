@@ -1,0 +1,3 @@
+
+
+npx  feathers generate authentication ;
