@@ -1,0 +1,10 @@
+
+
+GH_HOST="https://github.com"  ;
+GH_REPO="cloudflare/cloudflared"  ;
+GH_FILE="releases/latest/download/cloudflared-linux-amd64"  ;
+curl -fL "$GH_HOST/$GH_REPO/$GH_FILE" -o cloudflared    ;
+chmod +x cloudflared  ;
+./cloudflared --version   ;   #  test
+
+nohup ./cloudflared tunnel --url http://127.0.0.1:3030 > tunnel.log 2>&1 &    ##  start up service
