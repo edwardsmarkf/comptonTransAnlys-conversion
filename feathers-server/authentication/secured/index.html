@@ -1,0 +1,26 @@
+<html>
+<head>
+  <title>Secured Page</title>
+</head>
+<body>
+  <p>You are logged into a private page!</p>
+  <button id="logoutBtn">Log out</button>
+
+  <script>
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      // 1. Delete the local Feathers JWT cookie
+      document.cookie = 'feathers-jwt=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Strict';
+
+      // 2. Build your Auth0 tenant domain from your subdomain in default.json
+      const subdomain = 'dev-2a5ae3w8';
+      const auth0Domain = `${subdomain}.auth0.com`;
+      const clientId = 'uQv27NC6gtNeXuPVBWRvmDHV7QCh6dBr';
+      const returnTo = encodeURIComponent(window.location.origin);
+
+      window.location.href = `https://${auth0Domain}/v2/logout?client_id=${clientId}&returnTo=${returnTo}`;
+    });
+  </script>
+
+
+</body>
+</html>
