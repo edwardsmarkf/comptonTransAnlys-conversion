@@ -4,12 +4,14 @@ import { oauth, OAuthStrategy } from '@feathersjs/authentication-oauth'
 
 class Auth0Strategy extends OAuthStrategy {
   async getEntityData(profile, existing, params) {
+    console.log('Auth0 Profile:', profile) // <-- ADDED: Log profile to verify email is returned
     const id = profile.id || profile.sub
     const baseData = await super.getEntityData({ ...profile, id }, existing, params)
 
     return {
       ...baseData,
-      email: profile.email
+      //  OLD email: profile.email
+      email: profile.email || profile.emails?.[0]?.value // <-- CHANGED: Added fallback for nested email arrays
     }
   }
 }
