@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Secured Page</title>
+</head>
+<body>
+  <p>You are logged into a private page!</p>
+  <p>Logged in as: <strong id="userEmail">Loading...</strong></p> <!-- ADDED: Placeholder to display the user's email -->
+  <button id="logoutBtn">Log out</button>
+
+  <script>
+    // ADDED: Fetch the authenticated user's profile and display their email
+    async function loadUserEmail() { // ADDED
+      const match = document.cookie.match(/(?:^|;\s*)feathers-jwt=([^;]*)/); // ADDED: Extract JWT from browser cookie
+      if (!match) return; // ADDED
+
+      try { // ADDED
+        const res = await fetch('/authentication', { // ADDED: Authenticate with Feathers using the JWT
+          method: 'POST', // ADDED
+          headers: { 'Content-Type': 'application/json' }, // ADDED
+          body: JSON.stringify({ // ADDED
+            strategy: 'jwt', // ADDED
+            accessToken: match[1] // ADDED
+          }) // ADDED
+        }); // ADDED
+
+        if (res.ok) { // ADDED
+          const data = await res.json(); // ADDED
+          document.getElementById('userEmail').textContent = data.user.email || 'No email found'; // ADDED: Render email on page
+        } else { // ADDED
+          document.getElementById('userEmail').textContent = 'Error loading user'; // ADDED
+        } // ADDED
+      } catch (err) { // ADDED
+        console.error('Failed to fetch user:', err); // ADDED
+      } // ADDED
+    } // ADDED
+
+    loadUserEmail(); // ADDED: Run on page load
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      // 1. Delete the local Feathers JWT cookie
+      document.cookie = 'feathers-jwt=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Strict';
+
+      // 2. Build your Auth0 tenant domain from your subdomain in default.json
+      const subdomain = 'dev-2a5ae3w8';
+      const auth0Domain = `${subdomain}.auth0.com`;
+      const clientId = 'uQv27NC6gtNeXuPVBWRvmDHV7QCh6dBr';
+      const returnTo = encodeURIComponent(window.location.origin);
+
+      window.location.href = `https://${auth0Domain}/v2/logout?client_id=${clientId}&returnTo=${returnTo}`;
+    });
+  </script>
+
+</body>
+</html>
