@@ -5,6 +5,10 @@ npm create feathers@latest   auth-test  ;   ## select Javascript   named  'auth-
 
 cd  ./auth-test  &&  npx  feathers generate authentication ;
 
+mv   ./src/app.js   ./src/app.js-2026-12-25
+
+cat   >   ./src/app.js ;
+
 
 
 
