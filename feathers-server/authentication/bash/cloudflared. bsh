@@ -10,3 +10,5 @@ chmod +x cloudflared  ;
 nohup ./cloudflared tunnel --url http://127.0.0.1:3030 > tunnel.log 2>&1 &    ##  start up service
 
 nohup ./cloudflared tunnel --url http://127.0.0.1:3030  &> tunnel.log   &    ##  start up service
+
+grep -o 'https://[-a-z]*\.trycloudflare\.com' tunnel.log  ;   ##  give me the cloudflaired url !
