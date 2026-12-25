@@ -1,5 +1,13 @@
 
 
+
+npm create feathers@latest   auth-test  ;   ## select Javascript   named  'auth-test'
+
+cd  ./auth-test  &&  npx  feathers generate authentication ;
+
+
+
+
 GH_HOST="https://github.com"  ;
 GH_REPO="cloudflare/cloudflared"  ;
 GH_FILE="releases/latest/download/cloudflared-linux-amd64"  ;
