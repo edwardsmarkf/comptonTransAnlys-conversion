@@ -1,6 +1,15 @@
 #! /bin/bash -w
 
-export appName=$1                                                                       ;
+#!/bin/bash
+
+if [ -z "$1" ]; then
+    echo "Error: Project name is required." >&2  ;
+    echo "Usage: ${0##*/} <appName>" >&2         ;
+    exit 1                                       ;
+fi
+
+export appName="$1"     ;
+
 
 
 export ScriptName="${BASH_SOURCE[0]##*/}"                                               ;
