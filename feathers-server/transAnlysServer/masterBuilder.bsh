@@ -7,6 +7,13 @@
 #    2026-12-02 - added section to include Postman testing URL;s
 #
 #
+
+if [ -z "${1}" ]; then
+    echo "Error: Project name is required." >&2  ;
+    echo "Usage: ${0##*/} <appName>" >&2         ;
+    exit 1                                       ;
+fi
+
 export FEATHERS_SERVER_NAME=${1}                             ;
 #
 #
