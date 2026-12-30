@@ -1,14 +1,14 @@
 #! /bin/bash -w
 
+
 if [ -z "${1}" ]; then
     echo "Error: Project name is required." >&2  ;
     echo "Usage: ${0##*/} <appName>" >&2   ;
     exit 1  ;
 fi
 
-export appName="${1}" ;
 
-
+export appName=${1}                                                                       ;
 
 
 export ScriptName="${BASH_SOURCE[0]##*/}"                                               ;
@@ -65,24 +65,104 @@ END_OF_GENERATE_APP
 
 
 
-cd  --verbose  ${appName}       ;
+cd  ${appName}  ;
 
+
+expect <(cat <<'END_OF_AUTHENTICATION'
+        #       generates authentication
+
+        set timeout -1                                                                  ;
+
+        set UPARROW     \x1B\[A                                                         ;
+        set DOWNARROW   \x1B\[B                                                         ;
+        set SPACE       \x20                                                            ;
+        set RETURN      \x0d                                                            ;
+
+        spawn npx  feathers generate authentication                                     ;
+
+        expect -re ".*Which authentication methods do you want to use.*"                ;
+        send -- "${SPACE}${DOWNARROW}${DOWNARROW}${DOWNARROW}${DOWNARROW}${DOWNARROW}${SPACE}${RETURN}"  ;
+                        ## removes email/passwords, selects Auth0 only
+
+        expect -re ".*What is your authentication service name.*"                       ;
+        send -- "${RETURN}"                                                             ;
+                        ## selects  'user' default
+
+        expect -re ".*What path should the service be registered on.*"                  ;
+        send -- "${RETURN}"                                                             ;
+                        ## selects  'users' default
+
+        expect -re ".*What database is the service using.*"                             ;
+        send -- "n${RETURN}"                                                            ;
+                        ## selects  'SQL' default
+
+        expect -re ".*Which schema definition format do you want to use.*"    ;
+        send -- "${RETURN}"                                                             ;
+                        ##  TypeBox (recommended)
+
+
+expect eof
+
+END_OF_AUTHENTICATION
+)       ## end of feathers generate authentication
+
+
+
+sed  --in-place --file=- ./config/default.json  <<END_OF_DEFAULT_JSON_SED ;
+/"oauth": {/a                                                                           \\
+      'redirect': 'https://exception-kinda-boom-investment.trycloudflare.com/',         \\
+          'defaults': {                                                                 \\
+            'origin': 'https://exception-kinda-boom-investment.trycloudflare.com'       \\
+          },                                                                            \\
+
+/"secret": "<Client secret>"/a                                                          \\
+          , 'subdomain': 'dev-2XXXXXXXXXXXXXXXXXXX8'                                    \\
+          , 'scope': [ 'openid'                                                         \\
+                     , 'profile'                                                        \\
+                     , 'email'                                                          \\
+                     ]                                                                  \\
+
+END_OF_DEFAULT_JSON_SED
 
 exit;
-"Which authentication methods do you want to use?"
-space   five down arrows space  return
-
-"What is your authentication service name?"
-return  (for just user)
-
-"What path should the service be registered on?"
-return  (for just users)
-
-"What database is the service using?"
-return (for sql)
-
-"Which schema definition format do you want to use?"
-return  (for typebox)
 
 
 
+
+sed  --in-place --file=- ~/app.js       <<END_OF_SED ;
+/const app = koa(feathers())/i                                                                  \\
+ import fs from 'fs'            ; // ADDED: Required to read secured/index.html from disk       \\
+ import path from 'path'        ; // ADDED: Required to build the file path safely              \\
+
+/app.configure(channels)/i                                                                              \\
+ // ADDED: Custom Koa middleware to protect and serve secured/index.html                                \\
+ app.use(async (ctx, next) => {                                                                         \\
+   if (ctx.path === '/secured') { // ADDED: Intercept requests to /secured                              \\
+     const token = ctx.cookies.get('feathers-jwt'); // ADDED: Read JWT from browser cookie              \\
+                                                                                                        \\
+     if (!token) { // ADDED: If no cookie is present, send user back to login page                      \\
+       ctx.redirect('/');                                                                               \\
+       return;                                                                                          \\
+     }                                                                                                  \\
+                                                                                                        \\
+     try {              \\
+       await app.service('authentication').verifyAccessToken(token); // ADDED: Verify JWT is valid and not expired  \\
+       ctx.type = 'html'; // ADDED: Set response content-type to HTML                                   \\
+       ctx.body = fs.createReadStream(path.join(process.cwd(), 'secured/index.html')); // ADDED: Stream the protected HTML file              \\
+       return;                                                                                          \\
+     } catch (error) { // ADDED: If token verification fails, redirect to login page                    \\
+       ctx.redirect('/');                                                                               \\
+       return;                                                                                          \\
+     }                                                                                                  \\
+   }                                                                                                    \\
+   await next(); // ADDED: Pass all other requests down the middleware chain                            \\
+ });                                                                                                    \\
+
+END_OF_SED
+
+
+
+
+exit ;
+
+#
