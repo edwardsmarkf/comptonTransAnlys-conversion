@@ -8,7 +8,8 @@ if [ -z "${1}" ]; then
 fi
 
 
-export appName=${1}                                                                       ;
+export appName=${1}                                                                     ;
+export currentURL='https://one-two-three-four.trycloudflare.com'                        ;
 
 
 export ScriptName="${BASH_SOURCE[0]##*/}"                                               ;
@@ -108,11 +109,12 @@ END_OF_AUTHENTICATION
 
 
 
+
 sed  --in-place --file=- ./config/default.json  <<END_OF_DEFAULT_JSON_SED ;
 /"oauth": {/a                                                                           \\
-      'redirect': 'https://exception-kinda-boom-investment.trycloudflare.com/',         \\
+          'redirect': '${currentURL}/',                                                 \\
           'defaults': {                                                                 \\
-            'origin': 'https://exception-kinda-boom-investment.trycloudflare.com'       \\
+            'origin': '${currentURL}'                                                   \\
           },                                                                            \\
 
 /"secret": "<Client secret>"/a                                                          \\
@@ -124,44 +126,66 @@ sed  --in-place --file=- ./config/default.json  <<END_OF_DEFAULT_JSON_SED ;
 
 END_OF_DEFAULT_JSON_SED
 
-exit;
 
 
 
-
-sed  --in-place --file=- ~/app.js       <<END_OF_SED ;
+sed  --in-place --file=- ./src/app.js   <<END_OF_APP_JS_SED ;
 /const app = koa(feathers())/i                                                                  \\
  import fs from 'fs'            ; // ADDED: Required to read secured/index.html from disk       \\
  import path from 'path'        ; // ADDED: Required to build the file path safely              \\
 
-/app.configure(channels)/i                                                                              \\
- // ADDED: Custom Koa middleware to protect and serve secured/index.html                                \\
- app.use(async (ctx, next) => {                                                                         \\
-   if (ctx.path === '/secured') { // ADDED: Intercept requests to /secured                              \\
-     const token = ctx.cookies.get('feathers-jwt'); // ADDED: Read JWT from browser cookie              \\
-                                                                                                        \\
-     if (!token) { // ADDED: If no cookie is present, send user back to login page                      \\
-       ctx.redirect('/');                                                                               \\
-       return;                                                                                          \\
-     }                                                                                                  \\
-                                                                                                        \\
-     try {              \\
-       await app.service('authentication').verifyAccessToken(token); // ADDED: Verify JWT is valid and not expired  \\
-       ctx.type = 'html'; // ADDED: Set response content-type to HTML                                   \\
-       ctx.body = fs.createReadStream(path.join(process.cwd(), 'secured/index.html')); // ADDED: Stream the protected HTML file              \\
-       return;                                                                                          \\
-     } catch (error) { // ADDED: If token verification fails, redirect to login page                    \\
-       ctx.redirect('/');                                                                               \\
-       return;                                                                                          \\
-     }                                                                                                  \\
-   }                                                                                                    \\
-   await next(); // ADDED: Pass all other requests down the middleware chain                            \\
- });                                                                                                    \\
+/app.configure(channels)/i                                                                      \\
+ // ADDED: Custom Koa middleware to protect and serve secured/index.html                        \\
+ app.use(async (ctx, next) => {                                                                 \\
+   if (ctx.path === '/secured') { // ADDED: Intercept requests to /secured                      \\
+     const token = ctx.cookies.get('feathers-jwt'); // ADDED: Read JWT from browser cookie      \\
+                                                                                                \\
+     if (!token) { // ADDED: If no cookie is present, send user back to login page              \\
+       ctx.redirect('/');                                                                       \\
+       return;                                                                                  \\
+     }                                                                                          \\
+                                                                                                \\
+     try {                                                                                      \\
+       await app.service('authentication').verifyAccessToken(token);                            \\
+                // ADDED: Verify JWT is valid and not expired                                   \\
+       ctx.type = 'html'; // ADDED: Set response content-type to HTML                           \\
+       ctx.body = fs.createReadStream(path.join(process.cwd(), 'secured/index.html'));          \\
+                // ADDED: Stream the protected HTML file                                        \\
+       return;                                                                                  \\
+     } catch (error) { // ADDED: If token verification fails, redirect to login page            \\
+       ctx.redirect('/');                                                                       \\
+       return;                                                                                  \\
+     }                                                                                          \\
+   }                                                                                            \\
+   await next(); // ADDED: Pass all other requests down the middleware chain                    \\
+ });                                                                                            \\
 
-END_OF_SED
+END_OF_APP_JS_SED
 
 
 
+sed  --in-place --file=- ./src/authentication.js        <<END_OF_AUTHENTICATION_JS_SED ;
+
+/export const authentication = app => {/i                                                       \\
+                                                                                                \\
+class Auth0Strategy extends OAuthStrategy {                                                     \\
+  async getEntityData(profile, existing, params) {                                              \\
+    console.log('Auth0 Profile:', profile) // <-- ADDED: Log profile to verify email is returned\\
+    const id = profile.id || profile.sub                                                        \\
+    const baseData = await super.getEntityData({ ...profile, id }, existing, params)            \\
+                                                                                                \\
+    return {                                                                                    \\
+      ...baseData,                                                                              \\
+      //  OLD email: profile.email                                                              \\
+      email: profile.email || profile.emails?.[0]?.value                                        \\
+        // <-- CHANGED: Added fallback for nested email arrays                                  \\
+    }                                                                                           \\
+  }                                                                                             \\
+}                                                                                               \\
+
+s/authentication.register('auth0', new OAuthStrategy())/authentication.register('auth0', new Auth0Strategy())/;
+
+END_OF_AUTHENTICATION_JS_SED
 
 exit ;
 
