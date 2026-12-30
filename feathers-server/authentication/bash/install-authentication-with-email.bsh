@@ -69,3 +69,20 @@ cd  --verbose  ${appName}       ;
 
 
 exit;
+"Which authentication methods do you want to use?"
+space   five down arrows space  return
+
+"What is your authentication service name?"
+return  (for just user)
+
+"What path should the service be registered on?"
+return  (for just users)
+
+"What database is the service using?"
+return (for sql)
+
+"Which schema definition format do you want to use?"
+return  (for typebox)
+
+
+
