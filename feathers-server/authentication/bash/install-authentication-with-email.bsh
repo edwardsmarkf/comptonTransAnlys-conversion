@@ -1,7 +1,4 @@
-$ cat      ~/install-authentication-with-email.bsh
 #! /bin/bash -w
-
-#!/bin/bash
 
 if [ -z "${1}" ]; then
     echo "Error: Project name is required." >&2  ;
