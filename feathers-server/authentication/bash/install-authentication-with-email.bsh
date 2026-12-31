@@ -198,9 +198,9 @@ s/= Type.Pick(userSchema, ['auth0Id'], {/= Type.Pick(userSchema, ['email' \/*add
 END_OF_USERS_SCHEMA_JS_SED
 
 
-echo  'in https://Auth0.com-->Applications-->URSs  add the following:
-echo  "Redirected URL's  - Allow Callback URLs  change to  ${currentURL}/oauth/auth0/callback";
-echo  "Redirected URL's  - Allow logout URLs    change to  ${currentURL}/";
+echo  'in https://Auth0.com-->Applications-->URSs  add the following: '                         ;
+echo  "Redirected URL's  - Allow Callback URLs  change to  ${currentURL}/oauth/auth0/callback"  ;
+echo  "Redirected URL's  - Allow logout URLs    change to  ${currentURL}/"                      ;
 
 
 echo 'dont forget to update the database....
