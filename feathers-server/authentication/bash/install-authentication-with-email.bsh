@@ -1,4 +1,4 @@
-#! /bin/bash -w
+! /bin/bash -w
 
 
 if [ -z "${1}" ]; then
@@ -187,6 +187,34 @@ s/authentication.register('auth0', new OAuthStrategy())/authentication.register(
 
 END_OF_AUTHENTICATION_JS_SED
 
+
+sed  --in-place --file=- ./src/services/users/users.schema.js   <<END_OF_USERS_SCHEMA_JS_SED ;
+/id: Type.Number(),/a                                                           \\
+        email: Type.Optional(Type.String()), // <-- CHANGED                     \\
+
+s/= Type.Pick(userSchema, ['auth0Id'], {/= Type.Pick(userSchema, ['email' \/*added*\/, 'auth0Id'], {/;
+
+END_OF_USERS_SCHEMA_JS_SED 
+
+
+echo 'dont forget to update the database....
+
+ALTER TABLE users
+ADD COLUMN createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ADD COLUMN updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;
+
+
 exit ;
+
+
+20c21
+< export const userDataSchema = Type.Pick(userSchema, ['auth0Id'], {
+---
+> export const userDataSchema = Type.Pick(userSchema, ['email', 'auth0Id'], { // <-- CHANGED
+34c35
+< export const userQueryProperties = Type.Pick(userSchema, ['id', 'auth0Id'])
+---
+> export const userQueryProperties = Type.Pick(userSchema, ['id', 'email', 'auth0Id']) // <-- CHANGED
+
 
 #
