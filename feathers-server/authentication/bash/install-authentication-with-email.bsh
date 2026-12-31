@@ -1,4 +1,4 @@
-! /bin/bash -w
+#! /bin/bash -w
 
 
 if [ -z "${1}" ]; then
@@ -9,8 +9,9 @@ fi
 
 
 export appName=${1}                                                                     ;
-export currentURL='https://one-two-three-four.trycloudflare.com'                        ;
-
+export currentURL='https://one-two-three-four.trycloudflare.com'                    ;
+export auth0Login='auth0Login'                                                      ;
+export auth0Logins='auth0Logins'                                                    ;
 
 export ScriptName="${BASH_SOURCE[0]##*/}"                                               ;
 export TimeStamp=$(date +'%Y-%m-%d_%H-%M-%S';)                                          ;
@@ -79,19 +80,19 @@ expect <(cat <<'END_OF_AUTHENTICATION'
         set SPACE       \x20                                                            ;
         set RETURN      \x0d                                                            ;
 
-        spawn npx  feathers generate authentication                                     ;
+        spawn npx  feathers generate authentication                               ;
 
         expect -re ".*Which authentication methods do you want to use.*"                ;
         send -- "${SPACE}${DOWNARROW}${DOWNARROW}${DOWNARROW}${DOWNARROW}${DOWNARROW}${SPACE}${RETURN}"  ;
                         ## removes email/passwords, selects Auth0 only
 
         expect -re ".*What is your authentication service name.*"                       ;
-        send -- "${RETURN}"                                                             ;
-                        ## selects  'user' default
+        send -- "$env(auth0Login)${RETURN}"                                                             ;
+                        ## change the  'user' default
 
         expect -re ".*What path should the service be registered on.*"                  ;
-        send -- "${RETURN}"                                                             ;
-                        ## selects  'users' default
+        send -- "$env(auth0Logins)${RETURN}"                                             ;
+                        ## change the  'users' default
 
         expect -re ".*What database is the service using.*"                             ;
         send -- "n${RETURN}"                                                            ;
@@ -111,18 +112,18 @@ END_OF_AUTHENTICATION
 
 
 sed  --in-place --file=- ./config/default.json  <<END_OF_DEFAULT_JSON_SED ;
-/"oauth": {/a                                                                           \\
-          'redirect': '${currentURL}/',                                                 \\
-          'defaults': {                                                                 \\
-            'origin': '${currentURL}'                                                   \\
-          },                                                                            \\
+/"oauth": {/a                                                                     \\
+          'redirect': '${currentURL}/',                                           \\
+          'defaults': {                                                           \\
+            'origin': '${currentURL}'                                             \\
+          },                                                                      \\
 
-/"secret": "<Client secret>"/a                                                          \\
-          , 'subdomain': 'dev-2XXXXXXXXXXXXXXXXXXX8'                                    \\
-          , 'scope': [ 'openid'                                                         \\
-                     , 'profile'                                                        \\
-                     , 'email'                                                          \\
-                     ]                                                                  \\
+/"secret": "<Client secret>"/a                                                    \\
+          , 'subdomain': 'dev-2XXXXXXXXXXXXXXXXXXX8'                              \\
+          , 'scope': [ 'openid'                                                   \\
+                     , 'profile'                                                  \\
+                     , 'email'                                                    \\
+                     ]                                                            \\
 
 END_OF_DEFAULT_JSON_SED
 
@@ -130,35 +131,35 @@ END_OF_DEFAULT_JSON_SED
 
 
 sed  --in-place --file=- ./src/app.js   <<END_OF_APP_JS_SED ;
-/const app = koa(feathers())/i                                                                  \\
- import fs from 'fs'            ; // ADDED: Required to read secured/index.html from disk       \\
- import path from 'path'        ; // ADDED: Required to build the file path safely              \\
+/const app = koa(feathers())/i                                                    \\
+ import fs from 'fs'            ; // ADDED: Required to read secured/index.html from disk  \\
+ import path from 'path'        ; // ADDED: Required to build the file path safely\\
 
-/app.configure(channels)/i                                                                      \\
- // ADDED: Custom Koa middleware to protect and serve secured/index.html                        \\
- app.use(async (ctx, next) => {                                                                 \\
-   if (ctx.path === '/secured') { // ADDED: Intercept requests to /secured                      \\
-     const token = ctx.cookies.get('feathers-jwt'); // ADDED: Read JWT from browser cookie      \\
-                                                                                                \\
-     if (!token) { // ADDED: If no cookie is present, send user back to login page              \\
-       ctx.redirect('/');                                                                       \\
-       return;                                                                                  \\
-     }                                                                                          \\
-                                                                                                \\
-     try {                                                                                      \\
-       await app.service('authentication').verifyAccessToken(token);                            \\
-                // ADDED: Verify JWT is valid and not expired                                   \\
-       ctx.type = 'html'; // ADDED: Set response content-type to HTML                           \\
-       ctx.body = fs.createReadStream(path.join(process.cwd(), 'secured/index.html'));          \\
-                // ADDED: Stream the protected HTML file                                        \\
-       return;                                                                                  \\
-     } catch (error) { // ADDED: If token verification fails, redirect to login page            \\
-       ctx.redirect('/');                                                                       \\
-       return;                                                                                  \\
-     }                                                                                          \\
-   }                                                                                            \\
-   await next(); // ADDED: Pass all other requests down the middleware chain                    \\
- });                                                                                            \\
+/app.configure(channels)/i                                                        \\
+ // ADDED: Custom Koa middleware to protect and serve secured/index.html          \\
+ app.use(async (ctx, next) => {                                                   \\
+   if (ctx.path === '/secured') { // ADDED: Intercept requests to /secured        \\
+     const token = ctx.cookies.get('feathers-jwt'); // ADDED: Read JWT from browser cookie \\
+                                                                                  \\
+     if (!token) { // ADDED: If no cookie is present, send user back to login page\\
+       ctx.redirect('/');                                                         \\
+       return;                                                                    \\
+     }                                                                            \\
+                                                                                  \\
+     try {                                                                        \\
+       await app.service('authentication').verifyAccessToken(token);              \\
+                // ADDED: Verify JWT is valid and not expired                     \\
+       ctx.type = 'html'; // ADDED: Set response content-type to HTML             \\
+       ctx.body = fs.createReadStream(path.join(process.cwd(), 'secured/index.html'));             \\
+                // ADDED: Stream the protected HTML file                          \\
+       return;                                                                    \\
+     } catch (error) { // ADDED: If token verification fails, redirect to login page               \\
+       ctx.redirect('/');                                                          \\
+       return;                                                                     \\
+     }                                                                            \\
+   }                                                                              \\
+   await next(); // ADDED: Pass all other requests down the middleware chain      \\
+ });                                                                              \\
 
 END_OF_APP_JS_SED
 
@@ -166,40 +167,40 @@ END_OF_APP_JS_SED
 
 sed  --in-place --file=- ./src/authentication.js        <<END_OF_AUTHENTICATION_JS_SED ;
 
-/export const authentication = app => {/i                                                       \\
-                                                                                                \\
-class Auth0Strategy extends OAuthStrategy {                                                     \\
-  async getEntityData(profile, existing, params) {                                              \\
+/export const authentication = app => {/i                                         \\
+                                                                                  \\
+class Auth0Strategy extends OAuthStrategy {                                       \\
+  async getEntityData(profile, existing, params) {                                \\
     console.log('Auth0 Profile:', profile) // <-- ADDED: Log profile to verify email is returned\\
-    const id = profile.id || profile.sub                                                        \\
-    const baseData = await super.getEntityData({ ...profile, id }, existing, params)            \\
-                                                                                                \\
-    return {                                                                                    \\
-      ...baseData,                                                                              \\
-      //  OLD email: profile.email                                                              \\
-      email: profile.email || profile.emails?.[0]?.value                                        \\
-        // <-- CHANGED: Added fallback for nested email arrays                                  \\
-    }                                                                                           \\
-  }                                                                                             \\
-}                                                                                               \\
+    const id = profile.id || profile.sub                                          \\
+    const baseData = await super.getEntityData({ ...profile, id }, existing, params)               \\
+                                                                                  \\
+    return {                                                                      \\
+      ...baseData,                                                                \\
+      //  OLD email: profile.email                                                \\
+      email: profile.email || profile.emails?.[0]?.value                          \\
+        // <-- CHANGED: Added fallback for nested email arrays                    \\
+    }                                                                             \\
+  }                                                                               \\
+}                                                                                 \\
 
 s/authentication.register('auth0', new OAuthStrategy())/authentication.register('auth0', new Auth0Strategy())/;
 
 END_OF_AUTHENTICATION_JS_SED
 
 
-sed  --in-place --file=- ./src/services/users/users.schema.js   <<END_OF_USERS_SCHEMA_JS_SED ;
+sed  --in-place --file=- ./src/services/${auth0Users}/${auth0Users}.schema.js   <<END_OF_USERS_SCHEMA_JS_SED ;
 /id: Type.Number(),/a                                                           \\
         email: Type.Optional(Type.String()), // <-- CHANGED                     \\
 
 s/= Type.Pick(userSchema, ['auth0Id'], {/= Type.Pick(userSchema, ['email' \/*added*\/, 'auth0Id'], {/;
 
-END_OF_USERS_SCHEMA_JS_SED 
+END_OF_USERS_SCHEMA_JS_SED
 
 
 echo 'dont forget to update the database....
 
-ALTER TABLE users
+ALTER TABLE auth0Users
 ADD COLUMN createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 ADD COLUMN updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP;
 
