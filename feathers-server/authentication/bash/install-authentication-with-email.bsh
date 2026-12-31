@@ -194,7 +194,7 @@ sed  --in-place --file=- ./src/services/users/users.schema.js   <<END_OF_USERS_S
 
 s/= Type.Pick(userSchema, ['auth0Id'], {/= Type.Pick(userSchema, ['email' \/*added*\/, 'auth0Id'], {/;
 
-END_OF_USERS_SCHEMA_JS_SED 
+END_OF_USERS_SCHEMA_JS_SED
 
 
 echo 'dont forget to update the database....
