@@ -26,6 +26,7 @@
 
         if (res.ok) { // ADDED
           const data = await res.json(); // ADDED
+           alert('may need to change .user. to  .auth0Login. here!' );
           document.getElementById('userEmail').textContent = data.user.email || 'No email found'; // ADDED: Render email on page
         } else { // ADDED
           document.getElementById('userEmail').textContent = 'Error loading user'; // ADDED
